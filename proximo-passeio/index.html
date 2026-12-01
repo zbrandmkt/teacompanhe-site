@@ -863,12 +863,12 @@
     realizado: false,
 
     // --- Informações principais (aparecem no cartão do topo) ---
-    // saida/retorno vazios: o cartão mostra "Local" e "Horário: Consulte pelo WhatsApp"
+    // retorno vazio: o cartão mostra só a saída (e "Local"); sem nenhum horário: "Horário: Consulte pelo WhatsApp"
     data:          "05 de Dezembro de 2026",
-    saida:         "",
+    saida:         "09h",
     retorno:       "",
     pontoEncontro: "Combinado pelo WhatsApp",
-    confirmarAte:  "",        // opcional. Se vazio, mostra "Consulte pelo WhatsApp"
+    confirmarAte:  "03/12",   // opcional. Se vazio, mostra "Consulte pelo WhatsApp"
     vagas:         "até 10 participantes",
     valor:         "",        // opcional. Se vazio, mostra "Consulte pelo WhatsApp"
 
@@ -914,7 +914,7 @@
 
     // --- Paradas do dia (a linha do tempo) ---
     paradas: [
-      { icon: "🚐", tag: "Saída",   nome: "Ponto de encontro",                  desc: "O grupo se reúne e embarca, com o nosso motorista de confiança, rumo a Mairinque." },
+      { icon: "🚐", tag: "09h · Saída", nome: "Ponto de encontro",                  desc: "O grupo se reúne e embarca, com o nosso motorista de confiança, rumo a Mairinque." },
       { icon: "🏡", tag: "No dia",  nome: "Confraternização na chácara",        desc: "Piscina, bingo, karaokê, amigo secreto, balada e um almoço especial para fechar o ano em grupo, com a equipe por perto." },
       { icon: "🏁", tag: "Retorno", nome: "Hora de ir embora",                  desc: "Fim da nossa última aventura de 2026 e reencontro com as famílias." }
     ],
@@ -1062,15 +1062,16 @@
     set('p-ano-footer', P.ano);
 
     // Cartão de informações
-    const temHorario = !!((P.saida && P.saida.trim()) && (P.retorno && P.retorno.trim()));
+    const tem = (v) => !!(v && String(v).trim());
     const localTxt = (P.local && P.local.nome) ? P.local.nome + (P.local.cidade ? ' · ' + P.local.cidade : '') : '';
+    // Saída e retorno só aparecem se informados. Faltando algum, entra o cartão "Local"
+    // (mantém 6 cartões) e, sem nenhum horário, "Horário: Consulte pelo WhatsApp".
     const infos = [
       { emoji: '🗓️', label: 'Data',           value: P.data },
-      ...(temHorario
-        ? [ { emoji: '🕛', label: 'Saída',   value: P.saida },
-            { emoji: '🕔', label: 'Retorno', value: P.retorno } ]
-        : [ ...(localTxt ? [{ emoji: '🏡', label: 'Local', value: localTxt }] : []),
-            { emoji: '🕛', label: 'Horário', value: 'Consulte pelo WhatsApp' } ]),
+      ...((tem(P.saida) && tem(P.retorno)) || !localTxt ? [] : [{ emoji: '🏡', label: 'Local', value: localTxt }]),
+      ...(tem(P.saida)   ? [{ emoji: '🕛', label: 'Saída',   value: P.saida }]   : []),
+      ...(tem(P.retorno) ? [{ emoji: '🕔', label: 'Retorno', value: P.retorno }] : []),
+      ...(!tem(P.saida) && !tem(P.retorno) ? [{ emoji: '🕛', label: 'Horário', value: 'Consulte pelo WhatsApp' }] : []),
       { emoji: '📍', label: 'Ponto de encontro', value: P.pontoEncontro },
       esgotado
         ? { emoji: '🎟️', label: 'Vagas',         value: 'Esgotadas' }
