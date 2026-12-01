@@ -272,6 +272,26 @@
     .local-item .li-emoji { font-size: 1.6rem; display: block; margin-bottom: 8px; }
     .local-item h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.02rem; color: var(--ink); margin-bottom: 5px; }
     .local-item p { font-size: 0.9rem; color: var(--gray); line-height: 1.55; }
+    .prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 760px; margin: 0 auto; }
+    .prog-item {
+      background: linear-gradient(145deg, #ffffff, #f4f0fc);
+      border-radius: 24px; padding: 22px 14px 18px; text-align: center; box-shadow: var(--clay-card);
+    }
+    .prog-item .pi-emoji {
+      display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; font-size: 1.7rem;
+      border-radius: 17px; background: linear-gradient(145deg, #fff5e8, #ffe8cc); margin-bottom: 10px;
+      box-shadow: inset 2px 2px 4px rgba(230,137,0,0.12), inset -2px -2px 4px rgba(255,255,255,0.9);
+    }
+    .prog-item h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1rem; color: var(--ink); }
+    .local-fotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 900px; margin: 0 auto 26px; }
+    .local-fotos:empty { display: none; }
+    .local-fotos figure { margin: 0; border-radius: 20px; overflow: hidden; box-shadow: var(--clay-card); background: #fff; }
+    .local-fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .local-foot:empty { display: none; }
+    @media (max-width: 720px) {
+      .prog-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .local-fotos { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    }
     .local-foot { text-align: center; margin-top: 22px; font-size: 0.88rem; color: var(--gray); }
     .local-foot a { color: var(--orange2); font-weight: 700; text-decoration: none; }
     .local-foot a:hover { text-decoration: underline; }
@@ -599,12 +619,21 @@
     <div class="timeline" id="p-timeline"></div>
   </section>
 
+  <section class="block" id="p-prog-sec" hidden>
+    <div class="block-head">
+      <span class="eyebrow">Programação</span>
+      <h2 id="p-prog-titulo"></h2>
+    </div>
+    <div class="prog-grid" id="p-prog-grid"></div>
+  </section>
+
   <section class="block" id="p-local-sec" hidden>
     <div class="block-head">
       <span class="eyebrow">Conheça o local</span>
       <h2 id="p-local-nome"></h2>
     </div>
     <p class="local-intro" id="p-local-intro"></p>
+    <div class="local-fotos" id="p-local-fotos"></div>
     <div class="local-grid" id="p-local-grid"></div>
     <p class="local-foot" id="p-local-foot"></p>
   </section>
@@ -819,10 +848,10 @@
 
   const PASSEIO = {
 
-    mes:   "Novembro",
+    mes:   "Dezembro",
     ano:   "2026",
-    titulo:  "Passeio de Novembro no Thermas da Mata",   // opcional. Se vazio, vira "Passeio de Novembro"
-    chamada: "Um dia de águas quentes, toboáguas e muita diversão no Thermas da Mata, parque aquático em Cotia, a cerca de 30 minutos de São Paulo — com acompanhamento especializado do começo ao fim.",
+    titulo:  "Confraternização de Dezembro",   // opcional. Se vazio, vira "Passeio de Dezembro"
+    chamada: "Nossa última aventura de 2026 será inesquecível! Uma confraternização na Chácara Nilo e Delfina, em Mairinque, com piscina, bingo, karaokê, amigo secreto, balada e um almoço especial — com acompanhamento especializado do começo ao fim.",
 
     // Vagas esgotadas? true = mostra o carimbo vermelho e troca os botões
     // pelo convite ao cadastro. No próximo passeio, volte para false.
@@ -834,35 +863,50 @@
     realizado: false,
 
     // --- Informações principais (aparecem no cartão do topo) ---
-    data:          "07 de Novembro de 2026",
-    saida:         "09h",
-    retorno:       "16h",
+    // saida/retorno vazios: o cartão mostra "Local" e "Horário: Consulte pelo WhatsApp"
+    data:          "05 de Dezembro de 2026",
+    saida:         "",
+    retorno:       "",
     pontoEncontro: "Combinado pelo WhatsApp",
     confirmarAte:  "",        // opcional. Se vazio, mostra "Consulte pelo WhatsApp"
     vagas:         "até 10 participantes",
     valor:         "",        // opcional. Se vazio, mostra "Consulte pelo WhatsApp"
 
     // --- Aviso em destaque logo abaixo do cartão (opcional; apague o bloco para esconder) ---
-    aviso: {
-      icone:  "🌦️",
-      titulo: "De olho no tempo",
-      texto:  "Se o dia estiver muito frio, podemos ajustar o roteiro e levar o grupo para outro lugar. Qualquer mudança é avisada às famílias com antecedência, pelo WhatsApp."
+    // aviso: { icone: "🌦️", titulo: "De olho no tempo", texto: "..." },
+
+    // --- Programação do dia (opcional; só o que a divulgação informou) ---
+    programacao: {
+      titulo: "Neste dia teremos",
+      itens: [
+        { icon: "🏊", titulo: "Piscina" },
+        { icon: "🎲", titulo: "Bingo" },
+        { icon: "🎤", titulo: "Karaokê" },
+        { icon: "🎁", titulo: "Amigo secreto" },
+        { icon: "🪩", titulo: "Balada" },
+        { icon: "🍽️", titulo: "Um almoço especial" }
+      ]
     },
 
     // --- Sobre o local do passeio (opcional; apague o bloco para esconder a seção) ---
     local: {
-      nome:  "Thermas da Mata",
-      cidade: "Cotia",
-      endereco: "Estrada Morro Grande, 3000 — Jardim Isis, Cotia, SP",
-      site:  "https://www.thermasdamata.com.br",
-      intro: "Um parque aquático a cerca de 30 minutos de São Paulo, em Cotia (saída pelo km 36 da Rodovia Raposo Tavares), com piscinas de águas quentes, toboáguas, rio lento, praia artificial e uma área indoor.",
-      destaques: [
-        { icon: "♨️", titulo: "Águas quentes", texto: "Piscina de águas quentes com cascata de três quedas e ofurôs de até 36 °C, na Hot Island e no Vale das Águas." },
-        { icon: "🏠", titulo: "Aqualume, área indoor", texto: "Playground aquático de dois andares com toboáguas, rio lento, restaurante e área de descanso — e show de cores e músicas nos fins de semana." },
-        { icon: "🎢", titulo: "Toboáguas e escorregadores", texto: "De toboáguas radicais, como o Brabus, a escorregadores para os mais tranquilos, como os da Vila da Mata." },
-        { icon: "🌊", titulo: "Rio lento e praia", texto: "O Caminho das Correntes, um rio lento de cerca de 130 metros, e a Praia da Mata, uma praia artificial com areia." }
+      nome:  "Chácara Nilo e Delfina",
+      cidade: "Mairinque",
+      endereco: "Rodovia Castelo Branco, km 68,5 — Mairinque, SP",
+      site:  "",
+      intro: "A confraternização acontece na Chácara Nilo e Delfina, em Mairinque (SP), na Rodovia Castelo Branco, km 68,5. Conheça o destino:",
+      // fotos do local (opcional): pasta images/passeio-dezembro/
+      fotos: [
+        { src: "/images/passeio-dezembro/entrada.webp",      alt: "Entrada da Chácara Nilo e Delfina, com portão de madeira e palmeiras" },
+        { src: "/images/passeio-dezembro/piscina.webp",      alt: "Piscina da chácara cercada por palmeiras" },
+        { src: "/images/passeio-dezembro/jardim.webp",       alt: "Jardim gramado com palmeiras e a casa ao fundo" },
+        { src: "/images/passeio-dezembro/casa-piscina.webp", alt: "Casa com varanda e a piscina em primeiro plano" },
+        { src: "/images/passeio-dezembro/varanda.webp",      alt: "Varanda coberta da casa, com telhado de madeira" },
+        { src: "/images/passeio-dezembro/salao.webp",        alt: "Salão com mesas e cadeiras para as refeições" },
+        { src: "/images/passeio-dezembro/cozinha.webp",      alt: "Cozinha da chácara, com geladeira e fogão" },
+        { src: "/images/passeio-dezembro/quarto.webp",       alt: "Quarto da chácara com beliche e cama de solteiro" }
       ],
-      nota: "O parque não permite a entrada com comida e bebida de fora."
+      destaques: []
     },
 
     // --- WhatsApp (só números, com DDI 55) ---
@@ -870,24 +914,27 @@
 
     // --- Paradas do dia (a linha do tempo) ---
     paradas: [
-      { icon: "🚐", tag: "09h · Saída",   nome: "Ponto de encontro",       desc: "O grupo se reúne e embarca, com o nosso motorista de confiança, rumo a Cotia." },
-      { icon: "♨️", tag: "Passeio",       nome: "Thermas da Mata",         desc: "Um dia de parque aquático: águas quentes, toboáguas, rio lento e muita brincadeira, cada participante no seu ritmo e com a equipe por perto." },
-      { icon: "🏁", tag: "16h · Retorno", nome: "Hora de ir embora",       desc: "Fim do passeio e reencontro com as famílias, com o grupo feliz e cansado de tanta diversão." }
+      { icon: "🚐", tag: "Saída",   nome: "Ponto de encontro",                  desc: "O grupo se reúne e embarca, com o nosso motorista de confiança, rumo a Mairinque." },
+      { icon: "🏡", tag: "No dia",  nome: "Confraternização na chácara",        desc: "Piscina, bingo, karaokê, amigo secreto, balada e um almoço especial para fechar o ano em grupo, com a equipe por perto." },
+      { icon: "🏁", tag: "Retorno", nome: "Hora de ir embora",                  desc: "Fim da nossa última aventura de 2026 e reencontro com as famílias." }
     ],
 
     // --- O que está incluso ---
     incluso: [
       "Transporte durante todo o passeio, com motorista de confiança",
       "Equipe de 5 a 8 profissionais especializados o dia inteiro",
+      "Almoço especial",
+      "Programação com piscina, bingo, karaokê, amigo secreto e balada",
       "Apoio visual com o roteiro do dia para cada participante"
     ],
 
     // --- O que levar ---
     levar: [
       "Documento do participante",
-      "Roupa de banho, toalha e chinelo",
-      "Uma troca de roupa completa e um agasalho para a saída da água",
-      "Protetor solar",
+      "Roupa de banho, toalha e chinelo (tem piscina)",
+      "Uma troca de roupa completa",
+      "Protetor solar e boné ou chapéu",
+      "Presente do amigo secreto (as regras são combinadas pelo WhatsApp)",
       "Itens de apoio/conforto que o participante costume usar",
       "Medicação de uso contínuo, se houver (avisar a equipe)"
     ]
@@ -919,9 +966,7 @@
     { q: "Qual o valor e como funciona o pagamento?",
       a: "Fale com a gente pelo WhatsApp para saber o valor e as formas de pagamento do passeio do mês." },
     { q: "E se o passeio for alterado por causa do tempo ou de imprevistos?",
-      a: "Se houver qualquer mudança de data ou de roteiro, avisamos as famílias com antecedência pelo WhatsApp. Nos passeios em ambientes de água, como o de novembro, se o dia estiver muito frio podemos ajustar o roteiro e levar o grupo para outro lugar." },
-    { q: "Posso levar lanche de casa para o passeio de novembro?",
-      a: "O Thermas da Mata não permite a entrada com comida e bebida de fora. Para qualquer dúvida sobre a alimentação do dia, <a href='#confirmar'>fale com a gente pelo WhatsApp</a>." }
+      a: "Se houver qualquer mudança de data, de local ou de roteiro, avisamos as famílias com antecedência pelo WhatsApp." }
   ];
 
 
@@ -1017,10 +1062,15 @@
     set('p-ano-footer', P.ano);
 
     // Cartão de informações
+    const temHorario = !!((P.saida && P.saida.trim()) && (P.retorno && P.retorno.trim()));
+    const localTxt = (P.local && P.local.nome) ? P.local.nome + (P.local.cidade ? ' · ' + P.local.cidade : '') : '';
     const infos = [
       { emoji: '🗓️', label: 'Data',           value: P.data },
-      { emoji: '🕛', label: 'Saída',          value: P.saida },
-      { emoji: '🕔', label: 'Retorno',        value: P.retorno },
+      ...(temHorario
+        ? [ { emoji: '🕛', label: 'Saída',   value: P.saida },
+            { emoji: '🕔', label: 'Retorno', value: P.retorno } ]
+        : [ ...(localTxt ? [{ emoji: '🏡', label: 'Local', value: localTxt }] : []),
+            { emoji: '🕛', label: 'Horário', value: 'Consulte pelo WhatsApp' } ]),
       { emoji: '📍', label: 'Ponto de encontro', value: P.pontoEncontro },
       esgotado
         ? { emoji: '🎟️', label: 'Vagas',         value: 'Esgotadas' }
@@ -1044,11 +1094,24 @@
       av.hidden = false;
     }
 
+    // Programação do dia
+    if (P.programacao && P.programacao.itens && P.programacao.itens.length) {
+      set('p-prog-titulo', P.programacao.titulo || 'Programação');
+      $('p-prog-grid').innerHTML = P.programacao.itens.map(i => `
+        <div class="prog-item">
+          <span class="pi-emoji" aria-hidden="true">${i.icon || ''}</span>
+          <h3>${i.titulo || ''}</h3>
+        </div>`).join('');
+      $('p-prog-sec').hidden = false;
+    }
+
     // Sobre o local do passeio
     if (P.local && P.local.nome) {
       const L = P.local;
       set('p-local-nome', L.nome + (L.cidade ? ', em ' + L.cidade : ''));
       set('p-local-intro', L.intro || '');
+      $('p-local-fotos').innerHTML = (L.fotos || []).map(f => `
+        <figure><img src="${f.src}" alt="${f.alt || ''}" loading="lazy"/></figure>`).join('');
       $('p-local-grid').innerHTML = (L.destaques || []).map(d => `
         <div class="local-item">
           <span class="li-emoji" aria-hidden="true">${d.icon || ''}</span>
@@ -1183,10 +1246,12 @@
     const paraISO = (dataTxt, horaTxt) => {
       const d = String(dataTxt || '').toLowerCase().match(/(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(\d{4})/);
       if (!d || !MESES[d[2]]) return null;
+      const dia = `${d[3]}-${String(MESES[d[2]]).padStart(2,'0')}-${String(d[1]).padStart(2,'0')}`;
       const h = String(horaTxt || '').match(/(\d{1,2})h?(\d{2})?/);
-      const hh = h ? String(h[1]).padStart(2, '0') : '00';
-      const mm = (h && h[2]) ? h[2] : '00';
-      return `${d[3]}-${String(MESES[d[2]]).padStart(2,'0')}-${String(d[1]).padStart(2,'0')}T${hh}:${mm}:00-03:00`;
+      if (!h) return dia;   // sem horário definido: só a data (evita "00:00" no schema)
+      const hh = String(h[1]).padStart(2, '0');
+      const mm = h[2] ? h[2] : '00';
+      return `${dia}T${hh}:${mm}:00-03:00`;
     };
 
     const evento = {
